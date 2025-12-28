@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Vinewood MDT</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="mdt-container" id="mdtContainer">
+
+    <div id="loginBox">
+      <h2>Vinewood Police Login</h2>
+      <input id="user" type="text" placeholder="Kullanıcı Adı (vinewood)">
+      <input id="pass" type="password" placeholder="Şifre (police)">
+      <div class="error" id="loginErr"></div>
+      <button onclick="tryLogin()">Giriş Yap</button>
+    </div>
+
+    <div id="mdtShell">
+      <header>
+        <div class="logo">MDT SYSTEM</div>
+        <nav>
+          <a href="#" class="active" data-page="home"><i class="fas fa-home"></i> Ana Sayfa</a>
+          <a href="#" data-page="notifications"><i class="fas fa-bell"></i> Bildirimler</a>
+        </nav>
+      </header>
+
+      <main id="content">
+        <h3>Sisteme Hoşgeldiniz</h3>
+        <p id="welcomeMsg">Lütfen menüden işlem seçiniz.</p>
+      </main>
+
+      <footer>
+        <span>© Vinewood Police Department v1.0</span>
+        <button id="settingsBtn" onclick="toggleThemeBox()">
+          <i class="fas fa-cog"></i> Ayarlar
+        </button>
+      </footer>
+    </div>
+
+    <div id="themePopup">
+      <div><strong>Tema</strong></div>
+      <button onclick="setTheme('light')">Açık Tema</button>
+      <button onclick="setTheme('dark')">Koyu Tema</button>
+    </div>
+  </div>
+
+  <div class="dialog-container" id="dialogContainer">
+    <div class="dialog-box">
+      <div class="npc-name" id="npcName">Carl Axe</div>
+      <div class="dialog-text" id="dialogText"></div>
+      <div class="button-container">
+        <button class="dialog-button close-btn" id="closeBtn">Kapat</button>
+        <button class="dialog-button next-btn" id="nextBtn">Evet</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const VALID_USER = "vinewood";
+    const VALID_PASS = "police";
+    let isDialogOpen = false;
+    let notifications = [];
+
+    function log(msg) { console.log('[MDT-UI] ' + msg); }
+
+    window.addEventListener('message', function (event) {
+      const data = event.data;
+      log('Received action: ' + data.action);
+
+      if (data.action === "open") {
+        document.body.style.display = "flex";
+        document.getElementById('mdtContainer').style.display = 'flex';
+        document.getElementById('dialogContainer').style.display = 'none';
+
+        document.getElementById('loginBox').style.display = 'none';
+        document.getElementById('mdtShell').style.display = 'flex';
+        loadPage('home');
+      }
+      else if (data.action === "newNotification") {
+        addNotification(data.data);
+      }
+
+      else if (data.action === 'showDialog') {
+        document.body.style.display = "flex";
+        document.getElementById('mdtContainer').style.display = 'none';
+        showDialog(data.npcName, data.text, data.showNextBtn);
+      }
+      else if (data.action === 'hideDialog') {
+        hideDialog();
+      }
+    });
+
+    document.onkeyup = function (data) {
+      if (data.which == 27) { 
+
+        if (document.getElementById('mdtContainer').style.display === 'flex') {
+          closeMDT();
+        }
+
+        if (isDialogOpen) {
+          log('ESC pressed -> Closing dialog');
+          hideDialog();
+          postData('closeDialog', { action: 'escape' });
+        }
+      }
+    };
+
+    function closeMDT() {
+      document.body.style.display = "none";
+      document.getElementById('mdtContainer').style.display = 'none';
+      postData('close');
+    }
+
+    function tryLogin() {
+      const u = document.getElementById('user').value.toLowerCase().trim();
+      const p = document.getElementById('pass').value;
+      if (u === VALID_USER && p === VALID_PASS) {
+        document.getElementById('loginBox').style.display = 'none';
+        document.getElementById('mdtShell').style.display = 'flex';
+        postData('loginSuccess', { username: u });
+        loadPage('home');
+      } else {
+        document.getElementById('loginErr').textContent = 'Hatalı Kullanıcı Adı veya Şifre!';
+      }
+    }
+
+    function addNotification(data) {
+      log("Adding notification");
+      const timestamp = new Date().toLocaleTimeString();
+      let newItem = {};
+
+      if (typeof data === 'string') {
+        newItem = {
+          time: timestamp,
+          title: 'Bildirim',
+          content: data
+        };
+      } else {
+        newItem = {
+          time: timestamp,
+          title: data.title || 'Bildirim',
+          content: data.content || 'İçerik yok.'
+        };
+      }
+
+      notifications.unshift(newItem);
+
+      const activeLink = document.querySelector('nav a.active');
+      if (activeLink && activeLink.dataset.page === 'notifications') {
+        renderNotifications();
+      }
+    }
+
+    function renderNotifications() {
+      const content = document.getElementById('content');
+      if (notifications.length === 0) {
+        content.innerHTML = '<h3>Bildirimler</h3><p>Henüz bir bildirim yok.</p>';
+      } else {
+        let html = '<h3>Bildirimler (Tıklayınca Detay Görünür)</h3><div style="margin-top:10px">';
+        notifications.forEach((n, index) => {
+          html += `
+                <div class="notif-item" onclick="toggleNotif(this)">
+                    <div class="notif-header">
+                        <span class="notif-title"><i class="fas fa-envelope"></i> ${n.title}</span>
+                        <span class="notif-time">${n.time}</span>
+                    </div>
+                    <div class="notif-content">${n.content}</div>
+                </div>`;
+        });
+        html += '</div>';
+        content.innerHTML = html;
+      }
+    }
+
+    window.toggleNotif = function (el) {
+      el.classList.toggle('expanded');
+    }
+
+    document.querySelectorAll('nav a').forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+        e.target.classList.add('active');
+        loadPage(e.target.dataset.page);
+      });
+    });
+
+    function loadPage(page) {
+      const content = document.getElementById('content');
+      if (page === 'home') content.innerHTML = '<h3>Ana Sayfa</h3><p>Sistem durumu aktif. Bildirimleri kontrol ediniz.</p>';
+      if (page === 'notifications') renderNotifications();
+    }
+
+    function setTheme(mode) { document.documentElement.setAttribute('data-theme', mode); }
+    window.toggleThemeBox = function () {
+      const box = document.getElementById('themePopup');
+      box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+    }
+
+    window.setTheme = setTheme;
+
+    function showDialog(npcName, text, showNextBtn) {
+      if (isDialogOpen) return;
+      isDialogOpen = true;
+
+      document.getElementById('npcName').textContent = npcName || 'Carl Axe';
+      document.getElementById('dialogText').textContent = text || '...';
+
+      const nextBtn = document.getElementById('nextBtn');
+      if (showNextBtn === false) {
+        nextBtn.style.display = 'none';
+      } else {
+        nextBtn.style.display = 'block';
+      }
+
+      const container = document.getElementById('dialogContainer');
+      container.style.display = 'block';
+      container.classList.remove('closing');
+    }
+
+    function hideDialog() {
+      if (!isDialogOpen) return;
+      const container = document.getElementById('dialogContainer');
+      container.classList.add('closing');
+      setTimeout(() => {
+        container.style.display = 'none';
+        container.classList.remove('closing');
+        isDialogOpen = false;
+        if (document.getElementById('mdtContainer').style.display === 'none') {
+          document.body.style.display = 'none';
+        }
+      }, 300);
+    }
+
+    function postData(endpoint, data) {
+
+      let resourceName = 'asvnt-mdt';
+      try {
+        if (window.GetParentResourceName) {
+          resourceName = window.GetParentResourceName();
+        }
+      } catch (e) { }
+
+      log('Posting to: ' + resourceName + '/' + endpoint);
+
+      fetch(`https://${resourceName}/${endpoint}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+        body: JSON.stringify(data || {})
+      }).then(resp => {
+        // log('Resp: ' + resp.status);
+      }).catch(err => {
+        log('Error posting data: ' + err);
+      });
+    }
+
+    const closeBtn = document.getElementById('closeBtn');
+    if (closeBtn) {
+      closeBtn.onclick = function () {
+        log('Close clicked');
+        hideDialog();
+        postData('closeDialog', { action: 'close' });
+      };
+    }
+
+    const nextBtn = document.getElementById('nextBtn');
+    if (nextBtn) {
+      nextBtn.onclick = function () {
+        log('Next/Yes clicked');
+        hideDialog();
+        postData('nextDialog', { action: 'next' });
+      };
+    }
+
+  </script>
+</body>
+
+</html>
+```

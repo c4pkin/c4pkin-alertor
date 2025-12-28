@@ -1,0 +1,379 @@
+  /* ---------------- MDT STYLES ---------------- */
+  :root {
+    --bg: #f2f2f2;
+    --card: #ffffff;
+    --text: #222;
+    --accent: #005baa;
+    --border: #ddd;
+  }
+
+  [data-theme="dark"] {
+    --bg: #121212;
+    --card: #1e1e1e;
+    --text: #e0e0e0;
+    --accent: #4fc3f7;
+    --border: #333;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+  }
+
+  body {
+    height: 100vh;
+    display: none;
+    /* Start Hidden */
+    justify-content: center;
+    align-items: center;
+    background: transparent;
+    overflow: hidden;
+    margin: 0;
+  }
+
+  /* MDT CONTAINER */
+  .mdt-container {
+    width: 100%;
+    height: 100%;
+    display: none;
+    /* Controlled by JS */
+    justify-content: center;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.5);
+  }
+
+  /* LOGIN */
+  #loginBox {
+    width: 320px;
+    padding: 30px;
+    border-radius: 8px;
+    background: var(--card);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+    display: block;
+  }
+
+  #loginBox h2 {
+    margin-bottom: 20px;
+    text-align: center;
+    color: var(--text);
+  }
+
+  #loginBox input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 15px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  #loginBox button {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 4px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  #loginBox button:hover {
+    opacity: .9;
+  }
+
+  .error {
+    color: #d32f2f;
+    font-size: 14px;
+    margin-top: -10px;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+
+  /* MDT SHELL */
+  #mdtShell {
+    width: 80%;
+    height: 80%;
+    display: none;
+    flex-direction: column;
+    background: var(--bg);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+  }
+
+  header {
+    height: 54px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 15px;
+  }
+
+  header .logo {
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--accent);
+  }
+
+  nav {
+    margin-left: auto;
+    display: flex;
+    gap: 12px;
+  }
+
+  nav a {
+    text-decoration: none;
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 4px;
+    transition: .2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  nav a:hover,
+  nav a.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  main {
+    flex: 1;
+    padding: 20px;
+    overflow: auto;
+    color: var(--text);
+  }
+
+  footer {
+    height: 44px;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 15px;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  #settingsBtn {
+    margin-left: auto;
+    cursor: pointer;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* THEME POPUP */
+  #themePopup {
+    position: absolute;
+    bottom: 60px;
+    right: 15px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px;
+    display: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+  }
+
+  #themePopup button {
+    width: 100%;
+    margin-top: 6px;
+    padding: 6px;
+    border: none;
+    border-radius: 4px;
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+  }
+
+  /* NOTIFICATIONS LIST */
+  .notif-item {
+    background: var(--card);
+    padding: 10px 15px;
+    margin-bottom: 8px;
+    border-radius: 6px;
+    border-left: 4px solid var(--accent);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+    transition: transform 0.1s, max-height 0.3s;
+    overflow: hidden;
+  }
+
+  .notif-item:hover {
+    transform: translateX(2px);
+  }
+
+  .notif-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .notif-title {
+    font-weight: bold;
+    font-size: 1.1em;
+    color: var(--accent);
+  }
+
+  .notif-time {
+    font-size: 0.8em;
+    color: #888;
+  }
+
+  .notif-content {
+    display: none;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 0.95em;
+    line-height: 1.4;
+  }
+
+  .notif-item.expanded .notif-content {
+    display: block;
+    animation: openDetails 0.3s ease;
+  }
+
+  @keyframes openDetails {
+    from {
+      opacity: 0;
+      translateY(-5px)
+    }
+
+    to {
+      opacity: 1;
+      translateY(0)
+    }
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* ---------------- NPC DIALOG STYLES ---------------- */
+  .dialog-container {
+    display: none;
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    max-width: 90vw;
+    animation: slideUp 0.3s ease-out;
+    z-index: 1000;
+  }
+
+  .dialog-box {
+    background: rgba(0, 0, 0, 0);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .npc-name {
+    color: #4CAF50;
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+  }
+
+  .dialog-text {
+    color: white;
+    font-size: 16px;
+    line-height: 1.4;
+    margin-bottom: 20px;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+    background: rgba(0, 0, 0, 0.6);
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #4CAF50;
+  }
+
+  .button-container {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+  }
+
+  .dialog-button {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-width: 100px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .close-btn {
+    background: linear-gradient(45deg, #f44336, #d32f2f);
+    color: white;
+  }
+
+  .close-btn:hover {
+    background: linear-gradient(45deg, #d32f2f, #b71c1c);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(244, 67, 54, 0.4);
+  }
+
+  .next-btn {
+    background: linear-gradient(45deg, #4CAF50, #388E3C);
+    color: white;
+  }
+
+  .next-btn:hover {
+    background: linear-gradient(45deg, #388E3C, #2E7D32);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+  }
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateX(-50%) translateY(50px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  }
+
+  .dialog-container.closing {
+    animation: slideDown 0.3s ease-in;
+  }
+
+  @keyframes slideDown {
+    from {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    to {
+      opacity: 0;
+      transform: translateX(-50%) translateY(50px);
+    }
+  }
